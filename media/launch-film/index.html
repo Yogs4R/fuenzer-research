@@ -62,7 +62,7 @@
    Everything on screen is a pure function of t (seconds). 120 bpm: one beat is 0.5 s, the drop is at 6.0 s. */
 const V = OM.vars();
 const W = 1920, H = 1080, DUR = 22;
-const T = { words: [1.0, 1.75, 2.5, 3.5], bar: 4.02, type: [4.4, 5.6], enter: 6, land: [7, 7.25, 7.5, 7.75, 8],
+const T = { words: [1.0, 1.75, 2.5, 3.5], bar: 4.3, type: [4.55, 5.65], enter: 6, land: [7, 7.25, 7.5, 7.75, 8],
   stamp: [9, 9.75, 10.5], mark: 11.5, lift: 12, collapse: 16, logo: 17 };
 const $ = (id) => document.getElementById(id);
 
@@ -152,7 +152,7 @@ const swarm = new THREE.Mesh(geo, swarmM); swarm.frustumCulled = false; swarm.re
 // ---------- the four sources, set as type the camera flies through ----------
 const wordAt = [[-3.2, 0.5, -21], [3.2, -0.6, -40], [-2.6, 0.3, -59], [2.6, 0, -78]];
 const words = ['OpenAlex', 'SINTA', 'Garuda', 'Google Books'].map((s, i) => {
-  const sub = ['Global papers', 'Indonesian journal ranks', '652,144 articles', 'Books'][i];
+  const sub = ['Global papers', 'Indonesian journal ranks', '652,144 articles', 'Global books'][i];
   const m = mat({ map: tex(2048, 720, (g) => {
     g.textAlign = 'center'; g.fillStyle = V.ink; g.font = `750 ${i === 3 ? 300 : 380}px Inter`; g.letterSpacing = '-16px'; g.fillText(s, 1024, sub ? 370 : 480);
     if (sub) { g.letterSpacing = '-3px'; g.fillStyle = V.accent; g.font = `700 ${i === 2 ? 150 : 124}px "Geist Mono"`; g.fillText(sub, 1024, 590); }
@@ -306,8 +306,8 @@ OM.music({ src: 'assets/music/forward-drive.mp3', start: 0.24, bpm: 120, sfx: -5
 OM.sfx('reverse', 0.98, { dur: 0.8 });
 T.words.forEach((t, i) => { OM.sfx('whoosh', t - 0.06, { pan: i % 2 ? 0.45 : -0.45 }); OM.sfx('hit', t + 0.04, { gain: -5 }); });
 OM.sfx('count', 2.6, { dur: 0.5, gain: -6 });
-OM.sfx('whoosh', 4.2, { gain: -3 }); OM.sfx('pop', 4.15);
-OM.sfx('type', 4.4, { dur: 1.15 }); OM.sfx('riser', 6, { dur: 1.1, gain: -3 }); OM.sfx('click', 5.94);
+OM.sfx('whoosh', 4.2, { gain: -3 }); OM.sfx('pop', 4.42);
+OM.sfx('type', 4.55, { dur: 1.1 }); OM.sfx('riser', 6, { dur: 1.1, gain: -3 }); OM.sfx('click', 5.94);
 OM.sfx('impact', 6); OM.sfx('subdrop', 6, { dur: 1, gain: -4 });
 T.land.forEach((t, i) => OM.sfx('paper', t - 0.05, { pan: (i - 2) * 0.3 }));
 OM.sfx('whip', 8.85, { pan: -0.5 }); OM.sfx('whip', 9.58, { gain: -3 }); OM.sfx('whip', 10.33, { pan: 0.5, gain: -3 });

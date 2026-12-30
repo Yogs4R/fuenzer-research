@@ -10,4 +10,4 @@
 | vendor/gsap.min.js, three.min.js | GSAP, Three.js | See vendor/*LICENSE* |
 
 Paper titles, abstracts and SINTA ranks on screen are generic examples, not real publications.
-Edit `index.html`; render with `om sound .` then `om render . --blur` (huashu-motion skill).
+Edit `index.html`; render with `om sound .` then `om render .` (huashu-motion skill).
