@@ -10,4 +10,5 @@
 | vendor/gsap.min.js, three.min.js | GSAP, Three.js | See vendor/*LICENSE* |
 
 Paper titles, abstracts and SINTA ranks on screen are generic examples, not real publications.
-Edit `index.html`; render with `om sound .` then `om render .` (huashu-motion skill).
+Edit `index.html` (16:9) or `portrait/index.html` (9:16); render each folder with `om sound .` then `om render .` (huashu-motion skill).
+`portrait/assets` and `portrait/vendor` are symlinks to the shared folders.
