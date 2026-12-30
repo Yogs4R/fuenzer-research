@@ -63,7 +63,7 @@
 const V = OM.vars();
 const W = 1920, H = 1080, DUR = 22;
 const T = { words: [1.0, 1.75, 2.5, 3.5], bar: 4.3, type: [4.55, 5.65], enter: 6, land: [7, 7.25, 7.5, 7.75, 8],
-  stamp: [9, 9.75, 10.5], mark: 11.5, lift: 12, collapse: 16, logo: 17 };
+  stamp: [9, 9.75, 10.5], mark: 11.5, lift: 12, collapse: 16.25, order: 16.05, logo: 17 };
 const $ = (id) => document.getElementById(id);
 
 // ---------- easing ----------
@@ -98,7 +98,7 @@ const mat = (o) => new THREE.ShaderMaterial({
     color: { value: o.color || BG }, wash: { value: 0 }, bg: { value: BG }, alpha: { value: 1 } },
   vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `varying vec2 u; uniform sampler2D map, map2; uniform float useMap, k, wash, alpha; uniform vec3 color, bg;
-    void main(){ vec4 c = useMap > .5 ? mix(texture2D(map,u), texture2D(map2,u), k) : vec4(color,1.);
+    void main(){ vec4 c = useMap > .5 ? (u.x > k ? texture2D(map,u) : texture2D(map2,u)) : vec4(color,1.);
       vec3 rgb = c.a > 0. ? c.rgb / (useMap > .5 ? 1. : 1.) : color; gl_FragColor = vec4(mix(rgb,bg,wash), c.a*alpha); }`,
 });
 const plane = (w, h, m, order) => { const x = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); x.renderOrder = order; x.frustumCulled = false; return x; };
@@ -122,26 +122,30 @@ const atlas = tex(2048, 1364, (g) => {
 });
 const N = 3400, geo = new THREE.InstancedBufferGeometry(), pg = new THREE.PlaneGeometry(1.5, 2);
 geo.index = pg.index; geo.setAttribute('position', pg.attributes.position); geo.setAttribute('uv', pg.attributes.uv);
-const aPos = new Float32Array(N * 3), aRot = new Float32Array(N * 4);
+const aPos = new Float32Array(N * 3), aRot = new Float32Array(N * 4), aGrid = new Float32Array(N * 3);
 for (let i = 0; i < N; i++) {
   let x, y; do { x = (rnd() * 2 - 1) * 32; y = (rnd() * 2 - 1) * 19; } while ((x / 8.6) ** 2 + (y / 4) ** 2 < 1);
-  aPos.set([x, y, 6 - rnd() * 165], i * 3); aRot.set([rnd() * 6.283, rnd() * 6.283, rnd(), Math.floor(rnd() * 4)], i * 4);
+  aPos.set([x, y, 6 - rnd() * 165], i * 3);
+  // where this paper ends up once the literature is in order: a neat wall framing the name (third value 0 = steps aside)
+  const gx = ((i % 20) - 9.5) * 2.15, gy = ((Math.floor(i / 20) % 12) - 5.5) * 2.75;
+  aGrid.set([gx, gy, i < 240 && (Math.abs(gx) > 9.4 || Math.abs(gy) > 6) ? 1 : 0], i * 3); aRot.set([rnd() * 6.283, rnd() * 6.283, rnd(), Math.floor(rnd() * 4)], i * 4);
 }
 geo.setAttribute('aPos', new THREE.InstancedBufferAttribute(aPos, 3)); geo.setAttribute('aRot', new THREE.InstancedBufferAttribute(aRot, 4));
-geo.instanceCount = N;
+geo.setAttribute('aGrid', new THREE.InstancedBufferAttribute(aGrid, 3)); geo.instanceCount = N;
 const swarmM = new THREE.ShaderMaterial({
   side: THREE.DoubleSide,
-  uniforms: { map: { value: atlas }, t: { value: 0 }, sweep: { value: -1 }, part: { value: 0 }, bg: { value: BG }, teal: { value: TEAL }, veil: { value: 0 } },
-  vertexShader: `attribute vec3 aPos; attribute vec4 aRot; uniform float t, sweep, part; varying vec2 u; varying float d, sh, hit;
+  uniforms: { map: { value: atlas }, t: { value: 0 }, sweep: { value: -1 }, part: { value: 0 }, order: { value: 0 }, wall: { value: 0 }, bg: { value: BG }, teal: { value: TEAL }, veil: { value: 0 } },
+  vertexShader: `attribute vec3 aPos; attribute vec4 aRot; attribute vec3 aGrid; uniform float t, sweep, part, order, wall; varying vec2 u; varying float d, sh, hit;
     mat3 rx(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);} mat3 rz(float a){float s=sin(a),c=cos(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
     mat3 ry(float a){float s=sin(a),c=cos(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
     void main(){
-      float sp = .25 + aRot.z*.5; mat3 R = ry(sin(aRot.x+t*sp)*1.0)*rx(sin(aRot.y+t*sp*.8)*.8)*rz(aRot.x+t*sp*.35);
+      float o = clamp(order*1.5 - aRot.z*.5, 0., 1.); o = o*o*(3.-2.*o);
+      float sp = .25 + aRot.z*.5; mat3 R = ry(sin(aRot.x+t*sp)*(1.-o))*rx(sin(aRot.y+t*sp*.8)*.8*(1.-o))*rz((aRot.x+t*sp*.35)*(1.-o));
       vec3 q = aPos; q.y += sin(t*.7+aRot.y)*.35; float r = length(q.xy*vec2(1.,1.5));
       hit = sweep < 0. ? 0. : exp(-pow((r - sweep)/2.6, 2.));
-      float gone = part; q.xy *= 1. + gone*1.15; q.z -= gone*(6.+aRot.z*14.);
+      float gone = part; q.xy *= 1. + gone*1.15; q.z -= gone*(6.+aRot.z*14.); q = mix(q, vec3(aGrid.xy, wall), o);
       vec3 n = R*vec3(0.,0.,1.); sh = .80 + .20*abs(dot(n, normalize(vec3(.35,.6,.75))));
-      vec4 mv = modelViewMatrix*vec4(q + R*position*(1.+hit*.35), 1.); d = -mv.z;
+      vec4 mv = modelViewMatrix*vec4(q + R*position*(1.+hit*.35)*mix(1., aGrid.z*1.2, aGrid.z > .5 ? o : min(1., o*3.)), 1.); d = -mv.z;
       u = vec2((uv.x+aRot.w)/4., .5+uv.y*.5); gl_Position = projectionMatrix*mv; }`,
   fragmentShader: `uniform sampler2D map; uniform vec3 bg, teal; uniform float veil; varying vec2 u; varying float d, sh, hit;
     void main(){ vec3 c = texture2D(map,u).rgb; if(!gl_FrontFacing) c = vec3(.97); c *= sh; c = mix(c, teal, clamp(hit*1.1,0.,.92));
@@ -233,12 +237,13 @@ function draw(t) {
   const u = swarmM.uniforms; u.t.value = t;
   u.sweep.value = t < T.enter ? -1 : 2 + out(p(t, T.enter, 1.1), 1.6) * 52;
   u.part.value = out(p(t, T.enter + 0.05, 2.2), 3);
-  u.veil.value = 0.42 * p(t, 4.0, 0.5) * (1 - p(t, 5.9, 0.15)) + 0.5 * p(t, 6.4, 0.9) + 0.2 * p(t, 11.5, 1);
+  u.veil.value = 0.42 * p(t, 4.0, 0.5) * (1 - p(t, 5.9, 0.15)) + 0.5 * p(t, 6.4, 0.9) + 0.2 * p(t, 11.5, 1) - 0.3 * p(t, T.order, 1);
+  u.order.value = p(t, T.order, 1.15); u.wall.value = ZC - 6 + (t - T.order) * 0.32;
 
   // hook and sources
   const h = p(t, 0.72, 0.3); show($('hook'), 1 - h * h, 0, 1 + 0.03 * t + h * h * 1.3);
   words.forEach((w) => { const d = cam.position.z - w.position.z; w.visible = d > 1.5 && d < 27;
-    w.material.uniforms.alpha.value = clamp((d - 3) / 6) * (1 - clamp((d - 19) / 8)); });
+    w.material.uniforms.alpha.value = clamp((d - 3) / 6) * (1 - clamp((d - 19) / 8)) * p(t, 0.84, 0.16); });
 
   // query bar, then it snaps into the line
   const bi = back(out(p(t, T.bar, 0.45), 2), 1.2), fold = io(p(t, T.enter, 0.2), 3), bar = $('bar');
@@ -250,7 +255,7 @@ function draw(t) {
   $('typed').textContent = V.query.slice(0, Math.round(p(t, T.type[0], T.type[1] - T.type[0]) * V.query.length));
 
   // rail / margin / rule
-  const up = back(p(t, 6.25, 0.55), 1.1), turn = io(p(t, 11.95, 0.6)), end = io(p(t, T.collapse + 0.15, 0.75));
+  const up = back(p(t, 6.25, 0.55), 1.1), turn = io(p(t, 11.95, 0.6)), end = io(p(t, T.collapse, 0.7));
   rail.visible = t >= 6.1;
   const len = lerp(lerp(lerp(14, 60, out(p(t, 6.1, 0.35))), 5.2, turn), 8.4, end);
   rail.scale.set(len, 0.065, 1);
@@ -284,7 +289,7 @@ function draw(t) {
     c.strip.position.set(lerp(v1.x, PL, g), lerp(v1.y, y, g) + bulge * 0.7, lerp(v1.z, ZC, g) + bulge * 3);
     c.strip.quaternion.slerpQuaternions(qC, qI, g); c.strip.rotateZ(bulge * (i - 2) * -0.07);
     const sc = lerp(1, SC, g); c.strip.scale.set(sc * Math.max(mk, 0.001) * (1 - col), sc, 1);
-    const set = p(t, T.lift + i * 0.25 + 0.55, 0.3); c.strip.material.uniforms.k.value = set;
+    c.strip.material.uniforms.k.value = io(p(t, T.lift + i * 0.25 + 0.55, 0.45), 2) * 1.001; // the highlighter wipes off, leaving ink
     c.strip.material.uniforms.alpha.value = 1 - col * col;
   });
 
@@ -314,7 +319,7 @@ OM.sfx('whip', 8.85, { pan: -0.5 }); OM.sfx('whip', 9.58, { gain: -3 }); OM.sfx(
 T.stamp.forEach((t) => OM.sfx('stamp', t, { gain: 3 }));
 OM.sfx('whoosh', 11.35, { gain: -3 }); OM.sfx('draw', 11.5, { dur: 0.5 });
 docs.forEach((_, i) => { OM.sfx('pop', T.lift + i * 0.25 + 0.45, { note: [0, 1, 2, 4, 5][i], pan: (i - 2) * 0.2 }); });
-OM.sfx('reverse', 17, { dur: 0.9 }); OM.sfx('impact', 17, { gain: -2 }); OM.sfx('chime', 17.5);
+OM.sfx('reverse', 17, { dur: 0.9 }); OM.sfx('impact', 17, { gain: -2 }); OM.sfx('chime', 17.5); OM.sfx('paper', 16.75, { gain: -3 });
 window.__timelines = window.__timelines || {}; window.__timelines['fuenzer-research'] = tl;
 
 const fonts = Promise.all(['750 100px Inter', '600 48px Inter', '450 48px Inter', '700 48px "Geist Mono"', '400 48px "Geist Mono"'].map((f) => document.fonts.load(f)))
