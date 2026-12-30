@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en" data-om-signature="off" data-composition-variables='[
+  {"id":"hook","type":"string","label":"Hook","default":"Research is scattered."},
+  {"id":"query","type":"string","label":"Query","default":"Do restored mangroves reduce coastal flooding?"},
+  {"id":"capGather","type":"string","label":"Caption: gather","default":"One query. Four sources."},
+  {"id":"capRank","type":"string","label":"Caption: rank","default":"SINTA ranks 1–6, marked."},
+  {"id":"capSynth","type":"string","label":"Caption: synthesis","default":"One synthesis, from the abstracts found."},
+  {"id":"url","type":"string","label":"URL","default":"research.fuenzer.web.id"},
+  {"id":"repo","type":"string","label":"Repository","default":"github.com/Yogs4R/fuenzer-research"},
+  {"id":"bg","type":"color","label":"Whiteboard","default":"#eceef1"},
+  {"id":"ink","type":"color","label":"Ink","default":"#262626"},
+  {"id":"accent","type":"color","label":"Fuenzer Teal","default":"#0d9488"}
+]'>
+<head>
+<meta charset="utf-8">
+<title>Fuenzer Research launch film</title>
+<script type="application/json" id="om-beats">{"version":1,"src":"assets/music/forward-drive.mp3","name":"forward-drive","start":0.24,"bpm":120,"confidence":0.657,"usable":true,"looped":false,"duration":22,"beats":[0.496,0.996,1.496,1.996,2.496,2.996,3.496,3.996,4.496,4.996,5.496,5.996,6.496,6.996,7.496,7.996,8.496,8.996,9.496,9.996,10.496,10.996,11.496,11.996,12.496,12.996,13.496,13.996,14.496,14.996,15.496,15.996,16.496,16.996,17.496,17.996,18.496,18.996,19.496,19.996,20.496,20.996,21.496,21.996,22.496,22.996,23.496,23.996,24.496,24.996,25.496,25.996,26.496,26.996,27.496,27.996,28.496,28.996,29.496,29.996,30.496,30.996,31.496,31.996],"downbeats":[1.996,3.996,5.996,7.996,9.996,11.996,13.996,15.996,17.996,19.996,21.996,23.996,25.996,27.996,29.996,31.996],"sections":[{"start":0,"end":1.996,"energy":0.296},{"start":1.996,"end":5.996,"energy":0.5},{"start":5.996,"end":55.995,"energy":0.961}],"drops":[{"t":5.996,"score":0.344}]}</script>
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/om.js"></script>
+<style id="om-fonts">
+@font-face { font-family: "Inter"; src: url("assets/fonts/Inter-var.woff") format("woff"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Regular.ttf") format("truetype"); font-weight: 400; }
+@font-face { font-family: "Geist Mono"; src: url("assets/fonts/GeistMono-Bold.ttf") format("truetype"); font-weight: 700; }
+</style>
+<style>
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+  #film { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: "Inter", sans-serif; }
+  #gl { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  .c { position: absolute; left: 0; width: 1920px; text-align: center; white-space: nowrap; opacity: 0; }
+  #hook { top: 450px; font-size: 168px; line-height: 180px; font-weight: 750; letter-spacing: -8px; }
+  .cap { top: 902px; font-size: 76px; line-height: 92px; font-weight: 700; letter-spacing: -2.6px; }
+  #bar { position: absolute; left: 260px; top: 470px; width: 1400px; height: 140px; border-radius: 28px; background: #fff; opacity: 0;
+         box-shadow: 0 0 0 3px var(--accent), 0 40px 70px -20px rgba(0,0,0,.2); }
+  #q { position: absolute; left: 52px; top: 0; line-height: 140px; font-size: 54px; font-weight: 550; letter-spacing: -1.4px; white-space: pre; }
+  #caret { display: inline-block; width: 6px; height: 68px; background: var(--accent); vertical-align: -14px; margin-left: 5px; }
+  #ask { top: 122px; font-size: 40px; line-height: 52px; font-weight: 550; color: #616161; }
+  #note { position: absolute; right: 60px; top: 1000px; font: 400 26px/32px "Geist Mono", monospace; color: #616161; opacity: 0; }
+  #logoBox { position: absolute; left: 510px; top: 196px; width: 900px; height: 262px; overflow: hidden; }
+  #logo { position: absolute; left: -58px; top: -82px; width: 1018px; height: 444px; opacity: 0; }
+  #url { top: 556px; font-size: 104px; line-height: 124px; font-weight: 700; letter-spacing: -4.4px; }
+  #repo { top: 716px; font: 400 48px/60px "Geist Mono", monospace; letter-spacing: -1px; color: #525252; }
+</style>
+</head>
+<body>
+<div id="film" data-composition-id="fuenzer-research" data-width="1920" data-height="1080" data-fps="60" data-start="0">
+  <audio id="om-sound" src="assets/sound.wav" data-start="0" data-duration="22" data-track-index="8" data-volume="1"></audio>
+  <canvas id="gl" width="1920" height="1080" data-om-id="world"></canvas>
+  <div id="hook" class="c" data-om-id="hook" data-var-text="hook"></div>
+  <div id="bar" data-om-id="search-bar"><div id="q"><span id="typed"></span><span id="caret"></span></div></div>
+  <div id="ask" class="c" data-om-id="question" data-var-text="query"></div>
+  <div id="cap1" class="c cap" data-om-id="cap-gather" data-var-text="capGather"></div>
+  <div id="cap2" class="c cap" data-om-id="cap-rank" data-var-text="capRank"></div>
+  <div id="cap3" class="c cap" data-om-id="cap-synthesis" data-var-text="capSynth"></div>
+  <div id="note" data-om-id="note">Example results</div>
+  <div id="logoBox" data-om-id="logo"><img id="logo" src="assets/fuenzer-research-logo-light.webp" alt=""></div>
+  <div id="url" class="c" data-om-id="url" data-var-text="url"></div>
+  <div id="repo" class="c" data-om-id="repo" data-var-text="repo"></div>
+</div>
+<script>
+/* One teal line carries the film: query caret -> sweep -> rail holding the papers -> highlighter -> margin -> logo rule.
+   Everything on screen is a pure function of t (seconds). 120 bpm: one beat is 0.5 s, the drop is at 6.0 s. */
+const V = OM.vars();
+const W = 1920, H = 1080, DUR = 22;
+const T = { words: [1.0, 1.75, 2.5, 3.5], bar: 4.02, type: [4.4, 5.6], enter: 6, land: [7, 7.25, 7.5, 7.75, 8],
+  stamp: [9, 9.75, 10.5], mark: 11.5, lift: 12, collapse: 16, logo: 17 };
+const $ = (id) => document.getElementById(id);
+
+// ---------- easing ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const p = (t, a, d) => clamp((t - a) / d);
+const lerp = (a, b, k) => a + (b - a) * k;
+const out = (k, n = 4) => 1 - Math.pow(1 - k, n);
+const io = (k, n = 4) => (k < 0.5 ? 0.5 * Math.pow(2 * k, n) : 1 - 0.5 * Math.pow(2 - 2 * k, n));
+const back = (k, s = 1.4) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);
+const mix3 = (a, b, k) => a.map((v, i) => lerp(v, b[i], k));
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+renderer.setClearColor(new THREE.Color().setStyle(V.bg, THREE.LinearSRGBColorSpace), 1);
+const raw = (c) => new THREE.Color().setStyle(c, THREE.LinearSRGBColorSpace);
+const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, W / H, 0.1, 200);
+const BG = raw(V.bg), TEAL = raw(V.accent), INK = raw(V.ink);
+
+const textures = [];
+function tex(w, h, draw) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.NoColorSpace; t.anisotropy = 16; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  const run = () => { const g = cv.getContext('2d'); g.clearRect(0, 0, w, h); draw(g, w, h); t.needsUpdate = true; };
+  run(); textures.push(run); return t;
+}
+const mat = (o) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+  uniforms: { map: { value: o.map || null }, map2: { value: o.map2 || o.map || null }, useMap: { value: o.map ? 1 : 0 }, k: { value: 0 },
+    color: { value: o.color || BG }, wash: { value: 0 }, bg: { value: BG }, alpha: { value: 1 } },
+  vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `varying vec2 u; uniform sampler2D map, map2; uniform float useMap, k, wash, alpha; uniform vec3 color, bg;
+    void main(){ vec4 c = useMap > .5 ? mix(texture2D(map,u), texture2D(map2,u), k) : vec4(color,1.);
+      vec3 rgb = c.a > 0. ? c.rgb / (useMap > .5 ? 1. : 1.) : color; gl_FragColor = vec4(mix(rgb,bg,wash), c.a*alpha); }`,
+});
+const plane = (w, h, m, order) => { const x = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); x.renderOrder = order; x.frustumCulled = false; return x; };
+
+// ---------- the literature: thousands of loose papers ----------
+const rnd = OM.random(41);
+const atlas = tex(2048, 1364, (g) => {
+  for (let i = 0; i < 4; i++) {
+    const x = (i % 4) * 512; g.save(); g.translate(x, 0);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 512, 682); g.strokeStyle = '#c3c7cc'; g.lineWidth = 7; g.strokeRect(3, 3, 506, 676);
+    g.fillStyle = '#3c3f43'; g.fillRect(52, 56, [390, 330, 408, 280][i], 24); g.fillRect(52, 94, [250, 360, 180, 340][i], 24);
+    g.fillStyle = '#b9bec4';
+    let y = 160;
+    const fig = i === 1 || i === 3;
+    if (fig) { g.fillStyle = '#e3e6ea'; g.fillRect(52, 160, 408, 180); g.fillStyle = '#9aa1a8';
+      for (let b = 0; b < 7; b++) { const h = 40 + ((b * 53 + i * 31) % 110); g.fillRect(78 + b * 54, 330 - h, 30, h); } y = 372; g.fillStyle = '#b9bec4'; }
+    for (let n = 0; y < 630; n++, y += 26) g.fillRect(52, y, n % 6 === 5 ? 210 : 408 - ((n * 37) % 40), 10);
+    g.restore();
+  }
+  g.fillStyle = '#fff'; g.fillRect(0, 682, 2048, 682);
+});
+const N = 3400, geo = new THREE.InstancedBufferGeometry(), pg = new THREE.PlaneGeometry(1.5, 2);
+geo.index = pg.index; geo.setAttribute('position', pg.attributes.position); geo.setAttribute('uv', pg.attributes.uv);
+const aPos = new Float32Array(N * 3), aRot = new Float32Array(N * 4);
+for (let i = 0; i < N; i++) {
+  let x, y; do { x = (rnd() * 2 - 1) * 32; y = (rnd() * 2 - 1) * 19; } while ((x / 8.6) ** 2 + (y / 4) ** 2 < 1);
+  aPos.set([x, y, 6 - rnd() * 165], i * 3); aRot.set([rnd() * 6.283, rnd() * 6.283, rnd(), Math.floor(rnd() * 4)], i * 4);
+}
+geo.setAttribute('aPos', new THREE.InstancedBufferAttribute(aPos, 3)); geo.setAttribute('aRot', new THREE.InstancedBufferAttribute(aRot, 4));
+geo.instanceCount = N;
+const swarmM = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { map: { value: atlas }, t: { value: 0 }, sweep: { value: -1 }, part: { value: 0 }, bg: { value: BG }, teal: { value: TEAL }, veil: { value: 0 } },
+  vertexShader: `attribute vec3 aPos; attribute vec4 aRot; uniform float t, sweep, part; varying vec2 u; varying float d, sh, hit;
+    mat3 rx(float a){float s=sin(a),c=cos(a);return mat3(1.,0.,0.,0.,c,s,0.,-s,c);} mat3 rz(float a){float s=sin(a),c=cos(a);return mat3(c,s,0.,-s,c,0.,0.,0.,1.);}
+    mat3 ry(float a){float s=sin(a),c=cos(a);return mat3(c,0.,-s,0.,1.,0.,s,0.,c);}
+    void main(){
+      float sp = .25 + aRot.z*.5; mat3 R = ry(sin(aRot.x+t*sp)*1.0)*rx(sin(aRot.y+t*sp*.8)*.8)*rz(aRot.x+t*sp*.35);
+      vec3 q = aPos; q.y += sin(t*.7+aRot.y)*.35; float r = length(q.xy*vec2(1.,1.5));
+      hit = sweep < 0. ? 0. : exp(-pow((r - sweep)/2.6, 2.));
+      float gone = part; q.xy *= 1. + gone*1.15; q.z -= gone*(6.+aRot.z*14.);
+      vec3 n = R*vec3(0.,0.,1.); sh = .80 + .20*abs(dot(n, normalize(vec3(.35,.6,.75))));
+      vec4 mv = modelViewMatrix*vec4(q + R*position*(1.+hit*.35), 1.); d = -mv.z;
+      u = vec2((uv.x+aRot.w)/4., .5+uv.y*.5); gl_Position = projectionMatrix*mv; }`,
+  fragmentShader: `uniform sampler2D map; uniform vec3 bg, teal; uniform float veil; varying vec2 u; varying float d, sh, hit;
+    void main(){ vec3 c = texture2D(map,u).rgb; if(!gl_FrontFacing) c = vec3(.97); c *= sh; c = mix(c, teal, clamp(hit*1.1,0.,.92));
+      float f = max(smoothstep(12.,62.,d)*(1.-hit*.5), veil); gl_FragColor = vec4(mix(c,bg,f),1.); }`,
+});
+const swarm = new THREE.Mesh(geo, swarmM); swarm.frustumCulled = false; swarm.renderOrder = 0; scene.add(swarm);
+
+// ---------- the four sources, set as type the camera flies through ----------
+const wordAt = [[-3.2, 0.5, -21], [3.2, -0.6, -40], [-2.6, 0.3, -59], [2.6, 0, -78]];
+const words = ['OpenAlex', 'SINTA', 'Garuda', 'Google Books'].map((s, i) => {
+  const sub = ['Global papers', 'Indonesian journal ranks', '652,144 articles', 'Books'][i];
+  const m = mat({ map: tex(2048, 720, (g) => {
+    g.textAlign = 'center'; g.fillStyle = V.ink; g.font = `750 ${i === 3 ? 300 : 380}px Inter`; g.letterSpacing = '-16px'; g.fillText(s, 1024, sub ? 370 : 480);
+    if (sub) { g.letterSpacing = '-3px'; g.fillStyle = V.accent; g.font = `700 ${i === 2 ? 150 : 124}px "Geist Mono"`; g.fillText(sub, 1024, 590); }
+  }) });
+  const o = plane(11.6, 11.6 * 720 / 2048, m, 3); o.position.set(...wordAt[i]); scene.add(o); return o;
+});
+
+// ---------- the five papers one query finds ----------
+const ZQ = -100, D = 13.9, ZC = ZQ - D, CW = 3, CH = 4, PX = 1200;
+const docs = [
+  { src: 'Garuda', rank: 2, title: ['Mangrove Restoration', 'and Wave Energy'], a: ['Field plots were compared before', 'and after replanting along an', 'open, exposed shoreline.'], key: 'Restored mangroves slow incoming waves.', b: ['The effect was seen in both', 'calm and storm conditions.'] },
+  { src: 'OpenAlex', rank: 0, title: ['Belt Width and', 'Coastal Flood Depth'], a: ['A model of tidal surge was run', 'for several widths of planted', 'coastal forest.'], key: 'Wider belts lower flood depth further.', b: ['Gains level off once the belt', 'is well established.'] },
+  { src: 'SINTA', rank: 1, title: ['Root Density and', 'Shoreline Sediment'], a: ['Sediment cores were taken from', 'replanted and bare plots over', 'repeated wet seasons.'], key: 'Dense roots hold sediment in place.', b: ['Bare plots kept losing', 'surface material.'] },
+  { src: 'Google Books', rank: 0, title: ['A Handbook of', 'Coastal Forests'], a: ['This volume reviews planting', 'practice and the age structure', 'of coastal stands.'], key: 'Young stands protect less than old ones.', b: ['Planning should allow for', 'the years in between.'] },
+  { src: 'Garuda', rank: 3, title: ['Community Care of', 'Replanted Shores'], a: ['Interviews with coastal groups', 'describe how planted areas are', 'looked after.'], key: 'Local care keeps new stands alive.', b: ['Shared upkeep was the most', 'common arrangement.'] },
+];
+const KEYY = 1085, KF = 48;
+const shadowT = tex(256, 256, (g) => { g.filter = 'blur(22px)'; g.fillStyle = 'rgba(20,30,40,.55)'; g.fillRect(56, 56, 144, 144); });
+const measure = document.createElement('canvas').getContext('2d');
+const cards = docs.map((d, i) => {
+  const grp = new THREE.Group(), face = new THREE.Group(); grp.add(face); scene.add(grp);
+  const sh = plane(CW * 1.7, CH * 1.6, mat({ map: shadowT }), 4); sh.position.set(0.1, -CH / 2 - 0.3, -0.2);
+  const m = plane(CW, CH, mat({ map: tex(PX, 1600, (g) => {
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(4, 4, 1192, 1592, 44); g.fill(); g.strokeStyle = '#d3d7dc'; g.lineWidth = 5; g.stroke();
+    g.fillStyle = V.accent; g.font = '700 58px "Geist Mono"'; g.fillText(d.src, 84, 142);
+    g.fillStyle = V.ink; g.font = '750 100px Inter'; g.letterSpacing = '-4px'; d.title.forEach((l, n) => g.fillText(l, 82, 320 + n * 116));
+    g.letterSpacing = '0px'; g.fillStyle = '#727272'; g.font = '700 38px "Geist Mono"'; g.fillText('Abstract', 84, 620);
+    g.font = '450 56px Inter'; g.letterSpacing = '-1px'; g.fillStyle = '#616161';
+    d.a.forEach((l, n) => g.fillText(l, 84, 740 + n * 92));
+    g.fillStyle = V.ink; g.font = `600 ${KF}px Inter`; g.fillText(d.key, 84, KEYY + 17);
+    g.font = '450 56px Inter'; g.fillStyle = '#616161'; d.b.forEach((l, n) => g.fillText(l, 84, 1230 + n * 92));
+  }) }), 5); m.position.y = -CH / 2;
+  face.add(sh, m);
+  // the key sentence, as a highlighter strip that later leaves the page
+  const draw = (fg, bg) => (g, w, h) => { g.scale(2, 2); g.font = `600 ${KF}px Inter`; g.letterSpacing = '-1px'; if (bg) { g.fillStyle = bg; g.fillRect(0, 0, g.measureText(d.key).width + 36, h / 2); } g.fillStyle = fg;
+    g.fillText(d.key, 18, 53); const x = 18 + g.measureText(d.key).width + 14; g.fillStyle = bg ? fg : V.accent; g.font = '700 34px "Geist Mono"'; if (!bg) g.fillText(`[${i + 1}]`, x, 42); g.setTransform(1, 0, 0, 1, 0, 0); };
+  const sw = 1090, shh = 76;
+  const sm = mat({ map: tex(sw * 2, shh * 2, draw('#ffffff', V.accent)), map2: tex(sw * 2, shh * 2, draw(V.ink, null)) });
+  const strip = plane(sw / PX * CW, shh / PX * CW, sm, 14 - i);
+  strip.geometry.translate(sw / PX * CW / 2, 0, 0); scene.add(strip);
+  let stamp = null;
+  if (d.rank) { stamp = plane(1.75, 0.62, mat({ map: tex(1024, 362, (g) => { g.fillStyle = V.accent; g.beginPath(); g.roundRect(6, 6, 1012, 350, 90); g.fill(); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = '750 212px Inter'; g.letterSpacing = '-7px'; g.fillText(`SINTA ${d.rank}`, 512, 256); }) }), 7); face.add(stamp); }
+  return { d, grp, face, sh, m, strip, stamp, x: (i - 2) * 3.4 };
+});
+const STAMPED = [0, 2, 4];
+const rail = plane(1, 1, mat({ color: TEAL }), 8); scene.add(rail);
+const TOP = 2.75; // height of the rail the papers hang from
+
+// ---------- camera: [t, position, look-at]; pairs with the same scene drift, the moves between them whip ----------
+const near = (i, dx) => { const x = (i - 2) * 3.4; return [[x + dx, 0.62, ZC + 7.7], [x + dx * 0.12, 0.28, ZC]]; };
+const wk = (i, dz) => { const w = wordAt[i]; return [[w[0] * 0.45, w[1] * 0.4, w[2] + 14.5 - dz], [w[0] * 0.92, w[1], w[2]]]; };
+const keys = [
+  [0, [0, 0, 6], [0, 0, -30]], [0.78, [0, 0, 2.5], [0, 0, -30]],
+  [1.06, ...wk(0, 0)], [1.5, ...wk(0, 1.5)], [1.8, ...wk(1, 0)], [2.26, ...wk(1, 1.5)], [2.55, ...wk(2, 0)], [3.24, ...wk(2, 2)], [3.55, ...wk(3, 0)], [3.96, ...wk(3, 1.4)],
+  [4.5, [0, 0, ZQ], [0, 0, ZC]], [6, [0, 0, ZQ - 0.7], [0, 0, ZC]], [6.6, [0, 0, ZQ + 0.6], [0, 0, ZC]], [8.6, [0, 0, ZQ], [0, 0, ZC]],
+  [9.0, ...near(0, -2.4)], [9.42, ...near(0, -1.7)], [9.75, ...near(2, 2.2)], [10.17, ...near(2, 1.5)], [10.5, ...near(4, -2.2)], [11.05, ...near(4, -1.3)],
+  [11.6, [0, 0, ZQ + 0.2], [0, 0, ZC]], [16, [0, 0, ZQ - 0.35], [0, 0, ZC]], [17, [0, 0, ZQ], [0, 0, ZC]], [DUR, [0, 0, ZQ], [0, 0, ZC]],
+];
+const MOVES = new Set([1, 3, 5, 7, 9, 13, 15, 17, 19]);
+function poseCam(t) {
+  let i = 0; while (i < keys.length - 2 && t >= keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[i + 1]; let k = clamp((t - a[0]) / (b[0] - a[0]));
+  k = MOVES.has(i) ? io(k, 3) : i === 11 ? out(k, 3) : k;
+  const pos = mix3(a[1], b[1], k), look = mix3(a[2], b[2], k);
+  T.stamp.forEach((s) => { if (t >= s) { const e = Math.exp(-(t - s) * 14) * 0.09; pos[1] += Math.sin((t - s) * 70) * e; } });
+  cam.position.set(...pos); cam.up.set(0, 1, 0); cam.lookAt(...look);
+}
+
+// ---------- per-frame state ----------
+const show = (el, o, y = 0, s = 1) => { el.style.opacity = o; el.style.transform = `translateY(${y}px) scale(${s})`; };
+const cap = (el, t, a, b) => { const i = out(p(t, a, 0.4)), o = p(t, b - 0.18, 0.18); show(el, i * (1 - o), (1 - i) * 46 - o * 24); };
+const v1 = new THREE.Vector3(), qI = new THREE.Quaternion(), qC = new THREE.Quaternion(), s1 = new THREE.Vector3();
+const from = [[-17, 9, 4], [-9, -9, 7], [2, 11, 8], [10, -9, 6], [18, 8, 4]];
+const PL = -6.5, PY = 2.3, PITCH = 1.1, SC = 5.2;
+
+function draw(t) {
+  poseCam(t);
+  const u = swarmM.uniforms; u.t.value = t;
+  u.sweep.value = t < T.enter ? -1 : 2 + out(p(t, T.enter, 1.1), 1.6) * 52;
+  u.part.value = out(p(t, T.enter + 0.05, 2.2), 3);
+  u.veil.value = 0.42 * p(t, 4.0, 0.5) * (1 - p(t, 5.9, 0.15)) + 0.5 * p(t, 6.4, 0.9) + 0.2 * p(t, 11.5, 1);
+
+  // hook and sources
+  const h = p(t, 0.72, 0.3); show($('hook'), 1 - h * h, 0, 1 + 0.03 * t + h * h * 1.3);
+  words.forEach((w) => { const d = cam.position.z - w.position.z; w.visible = d > 1.5 && d < 27;
+    w.material.uniforms.alpha.value = clamp((d - 3) / 6) * (1 - clamp((d - 19) / 8)); });
+
+  // query bar, then it snaps into the line
+  const bi = back(out(p(t, T.bar, 0.45), 2), 1.2), fold = io(p(t, T.enter, 0.2), 3), bar = $('bar');
+  const press = Math.max(0, 1 - Math.abs(t - 5.94) / 0.07);
+  bar.style.opacity = t < T.bar || t >= 6.2 ? 0 : p(t, T.bar, 0.1);
+  bar.style.transform = `scale(${lerp(0.7 + 0.3 * bi - press * 0.03, 1.5, fold)}, ${lerp(0.7 + 0.3 * bi - press * 0.05, 0.05, fold)})`;
+  bar.style.background = fold > 0.3 ? V.accent : '#fff';
+  $('q').style.opacity = 1 - clamp(fold * 4);
+  $('typed').textContent = V.query.slice(0, Math.round(p(t, T.type[0], T.type[1] - T.type[0]) * V.query.length));
+
+  // rail / margin / rule
+  const up = back(p(t, 6.25, 0.55), 1.1), turn = io(p(t, 11.95, 0.6)), end = io(p(t, T.collapse + 0.15, 0.75));
+  rail.visible = t >= 6.1;
+  const len = lerp(lerp(lerp(14, 60, out(p(t, 6.1, 0.35))), 5.2, turn), 8.4, end);
+  rail.scale.set(len, 0.065, 1);
+  rail.position.set(lerp(lerp(0, PL - 0.3, turn), 0, end), lerp(lerp(lerp(0, TOP, up), PY - PITCH * 2, turn), 0.42, end), ZC + 0.05);
+  rail.rotation.z = lerp(Math.PI / 2 * turn, Math.PI, end);
+
+  // papers fly out of the swarm and hang on the line
+  const back2 = io(p(t, T.lift + 0.1, 0.8), 3);
+  cards.forEach((c, i) => {
+    const a = T.land[i] - 0.8, k = p(t, a, 0.8), e = 1 - Math.pow(1 - k, 2.4), f = from[i];
+    c.grp.visible = k > 0 && t < T.collapse; if (!c.grp.visible) { c.strip.visible = false; return; }
+    const arc = Math.sin(k * Math.PI);
+    c.grp.position.set(lerp(c.x + f[0], c.x, e) + arc * (i - 2) * 0.5, lerp(TOP + f[1], TOP - 0.02, e), lerp(ZC - 26 + f[2], ZC, e) + arc * 3.4);
+    const s = Math.max(0, t - T.land[i]), swing = k < 1 ? 0 : Math.sin(s * 9) * Math.exp(-s * 2.6) * 0.11 * (i % 2 ? 1 : -1);
+    c.grp.rotation.set(lerp(2.6, 0, e) + swing * 0.8, lerp(i % 2 ? 4 : -4, 0, e), lerp(1.2, 0, e) + swing);
+    c.grp.position.z -= back2 * 7; c.grp.position.y += back2 * 0.5;
+    c.sh.material.uniforms.alpha.value = 0.6 * e * (1 - back2);
+    c.m.material.uniforms.wash.value = back2; c.m.material.uniforms.alpha.value = 1 - p(t, 12.6, 0.4);
+    if (c.stamp) {
+      const st = T.stamp[STAMPED.indexOf(i)], q = p(t, st - 0.17, 0.17), z = t < st ? lerp(3.4, 1, q * q) : 1 + 0.09 * Math.exp(-(t - st) * 11) * Math.cos((t - st) * 38);
+      c.stamp.visible = q > 0; c.stamp.scale.set(z, z, 1); c.stamp.position.set(0.95, -0.2, 0.05); c.stamp.rotation.z = -0.09;
+      c.stamp.material.uniforms.alpha.value = clamp(q * 2) * (1 - back2);
+    }
+    // highlighter, lift-off, landing as one line of the synthesis
+    const mk = out(p(t, T.mark + i * 0.06, 0.32), 3), fl = p(t, T.lift + i * 0.25 - 0.25, 0.75), g = io(fl, 3);
+    c.strip.visible = mk > 0;
+    c.grp.updateWorldMatrix(true, true);
+    v1.set(-CW / 2 + 66 / PX * CW, -(KEYY) / PX * CW, 0.03).applyMatrix4(c.face.matrixWorld); c.grp.getWorldQuaternion(qC);
+    const col = io(p(t, T.collapse - 0.3 + 0.05 * (4 - i), 0.32), 3);
+    const y = PY - i * PITCH, bulge = Math.sin(g * Math.PI);
+    c.strip.position.set(lerp(v1.x, PL, g), lerp(v1.y, y, g) + bulge * 0.7, lerp(v1.z, ZC, g) + bulge * 3);
+    c.strip.quaternion.slerpQuaternions(qC, qI, g); c.strip.rotateZ(bulge * (i - 2) * -0.07);
+    const sc = lerp(1, SC, g); c.strip.scale.set(sc * Math.max(mk, 0.001) * (1 - col), sc, 1);
+    const set = p(t, T.lift + i * 0.25 + 0.55, 0.3); c.strip.material.uniforms.k.value = set;
+    c.strip.material.uniforms.alpha.value = 1 - col * col;
+  });
+
+  // captions
+  cap($('cap1'), t, 6.7, 8.75); cap($('cap2'), t, 8.95, 11.25); cap($('cap3'), t, 12.6, T.collapse - 0.1);
+  cap($('ask'), t, 13, T.collapse - 0.1); $('note').style.opacity = p(t, 7.4, 0.3) * (1 - p(t, T.collapse - 0.3, 0.2));
+
+  // the name
+  const L = out(p(t, T.logo - 0.12, 0.6), 4), lo = $('logo'); lo.style.opacity = p(t, T.logo - 0.12, 0.08); lo.style.transform = `translateY(${(1 - L) * 270}px)`;
+  const U = out(p(t, 17.5, 0.55)), R = out(p(t, 18, 0.55)); show($('url'), p(t, 17.5, 0.2), (1 - U) * 50); show($('repo'), p(t, 18, 0.2), (1 - R) * 40);
+  renderer.render(scene, cam);
+}
+
+// ---------- timeline and sound ----------
+const tl = gsap.timeline({ paused: true });
+[['scattered', 0], ['sources', 1], ['query', 4], ['gather', 6], ['rank', 9], ['synthesis', 11.5], ['name', 17]].forEach(([n, t]) => tl.addLabel(`scene:${n}`, t));
+OM.clock(tl, draw, DUR);
+OM.music({ src: 'assets/music/forward-drive.mp3', start: 0.24, bpm: 120, sfx: -5 });
+OM.sfx('reverse', 0.98, { dur: 0.8 });
+T.words.forEach((t, i) => { OM.sfx('whoosh', t - 0.06, { pan: i % 2 ? 0.45 : -0.45 }); OM.sfx('hit', t + 0.04, { gain: -5 }); });
+OM.sfx('count', 2.6, { dur: 0.5, gain: -6 });
+OM.sfx('whoosh', 4.2, { gain: -3 }); OM.sfx('pop', 4.15);
+OM.sfx('type', 4.4, { dur: 1.15 }); OM.sfx('riser', 6, { dur: 1.1, gain: -3 }); OM.sfx('click', 5.94);
+OM.sfx('impact', 6); OM.sfx('subdrop', 6, { dur: 1, gain: -4 });
+T.land.forEach((t, i) => OM.sfx('paper', t - 0.05, { pan: (i - 2) * 0.3 }));
+OM.sfx('whip', 8.85, { pan: -0.5 }); OM.sfx('whip', 9.58, { gain: -3 }); OM.sfx('whip', 10.33, { pan: 0.5, gain: -3 });
+T.stamp.forEach((t) => OM.sfx('stamp', t, { gain: 3 }));
+OM.sfx('whoosh', 11.35, { gain: -3 }); OM.sfx('draw', 11.5, { dur: 0.5 });
+docs.forEach((_, i) => { OM.sfx('pop', T.lift + i * 0.25 + 0.45, { note: [0, 1, 2, 4, 5][i], pan: (i - 2) * 0.2 }); });
+OM.sfx('reverse', 17, { dur: 0.9 }); OM.sfx('impact', 17, { gain: -2 }); OM.sfx('chime', 17.5);
+window.__timelines = window.__timelines || {}; window.__timelines['fuenzer-research'] = tl;
+
+const fonts = Promise.all(['750 100px Inter', '600 48px Inter', '450 48px Inter', '700 48px "Geist Mono"', '400 48px "Geist Mono"'].map((f) => document.fonts.load(f)))
+  .then(() => { textures.forEach((r) => r()); draw(tl.time()); });
+if (OM.ready) OM.ready(fonts);
+draw(0);
+</script>
+</body>
+</html>
